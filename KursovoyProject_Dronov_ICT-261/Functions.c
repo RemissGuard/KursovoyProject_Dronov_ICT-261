@@ -1,4 +1,4 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 int calc(int x)
 {
@@ -19,4 +19,34 @@ int input(void)
     int x;
     scanf("%d", &x);
     return x;
+}
+double calc_average(double* Data, int n) {
+    int s = 0;
+    double aver = 0.0;
+    for (int i = 0; i < n; i++) s += Data[i];
+    aver = s / (double)n;
+    return aver;
+}
+double calc_median(double* Data, int n) {
+    int med = 0;
+    if (n % 2 == 0) med = (Data[n / 2] + Data[n / 2 + 1]) / 2;
+    else med = Data[n / 2 + 1];
+    return med;
+}
+double calc_first_max(double* Data, int n) {
+    int max = Data[0];
+    if (n <= 0) return 0;
+    for (int i = 1; i < n; i++)
+    {
+        if (Data[i] > max) max = Data[i];
+    }
+    return max;
+}
+int count_local_min(double* Data, int n) {
+    int c = 0;
+    for (int i = 1; i < n; i++)
+    {
+        if (Data[i - 1] >= Data[i] && Data[i + 1] >= Data[i]) c++;
+    }
+    return c;
 }
