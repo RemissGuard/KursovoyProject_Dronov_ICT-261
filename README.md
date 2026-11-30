@@ -22,3 +22,5 @@ $$
 При $x=5$: $Q(x) = 25$
 
 При $x=20$: $Q(x) = 45$
+## Блок-схема
+<img width="990" height="1602" alt="Курсовой drawio" src="https://github.com/user-attachments/assets/146904e7-ed77-4573-afbb-d17587c29f1c" />
