@@ -43,5 +43,6 @@ int main()
             puts("\nНеверная команда");
         }
     } while (a != 0 && k < n);
+    free(Data);
     return 0;
 }
