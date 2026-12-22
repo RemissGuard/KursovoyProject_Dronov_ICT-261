@@ -255,4 +255,5 @@ STATE_NOT_OK = 1 - Q не входит в диапазон.
                                       └─────────────┘ └──────────────┘
 ~~~
 ## Скриншот работы приложения
-![Img 639335800399582619](img_639335800399582619.png)
+<img width="1159" height="963" alt="image" src="https://github.com/user-attachments/assets/c920ebf8-782b-4802-be59-4d7f8cec4f7c" />
+
