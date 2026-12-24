@@ -6,6 +6,7 @@
 int main(void)
 {
     system("chcp 65001");
+
     puts("\nЗдравствуйте, это программа для вычисления значения давления Q(x) компрессорной установки на основе входного значения x");
     int lcl = 25, ucl = 38;
     int n = 0;
@@ -19,16 +20,16 @@ int main(void)
     while (running)
     {
         puts("\nВыберите действие:");
-        puts("1 - Выбрать источник данных (файл / stdin)");
+        puts("1 - Выбрать источник данных (файл / stdin; изначально - stdin)");
         puts("2 - Ввести lcl и ucl (изначальные значения 25 и 38)");
         puts("3 - Ввести n (0 — до конца потока)");
         puts("4 - Выбрать режим вывода (0 — краткий, 1 — подробный)");
         puts("5 - Запустить обработку");
         puts("0 - Выход");
 
-        int ok = 0;
-        int choice = read_int(&ok);
-        if (!ok)
+        int choice = 0;
+        ReadStatus st = read_int(&choice);
+        if (st == READ_EOF)
         {
             puts("Ввод прерван");
             break;
@@ -41,8 +42,9 @@ int main(void)
             puts("  0 - stdin (стандартный поток ввода)");
             puts("  1 - файл (ввести имя файла)");
 
-            int s = read_int(&ok);
-            if (!ok)
+            int s = 0;
+            st = read_int(&s);
+            if (st == READ_EOF)
             {
                 puts("Ввод прерван");
                 break;
@@ -91,12 +93,12 @@ int main(void)
 
         case 2:
             puts("Введите нижнюю границу lcl:");
-            lcl = read_int(&ok);
-            if (!ok) { puts("Ввод прерван"); break; }
+            st = read_int(&lcl);
+            if (st == READ_EOF) { puts("Ввод прерван"); break; }
 
             puts("Введите верхнюю границу ucl:");
-            ucl = read_int(&ok);
-            if (!ok) { puts("Ввод прерван"); break; }
+            st = read_int(&ucl);
+            if (st == READ_EOF) { puts("Ввод прерван"); break; }
 
             if (lcl > ucl)
             {
@@ -111,28 +113,20 @@ int main(void)
         case 3:
             if (src == SRC_STDIN)
             {
-                do
+                if (prompt_n_for_stdin(&n))
                 {
-                    puts("Введите количество измерений n (n > 0):");
-                    n = read_int(&ok);
-                    if (!ok)
-                    {
-                        puts("Ввод прерван");
-                        n = 0;
-                        break;
-                    }
-                    if (n <= 0)
-                    {
-                        puts("Ошибка: для stdin n должно быть положительным (n > 0).");
-                    }
-                } while (n <= 0);
-                if (n > 0) puts("Количество измерений сохранено.");
+                    puts("Количество измерений сохранено.");
+                }
+                else
+                {
+                    break;
+                }
             }
             else
             {
                 puts("Введите количество измерений n (0 — до конца файла):");
-                n = read_int(&ok);
-                if (!ok)
+                st = read_int(&n);
+                if (st == READ_EOF)
                 {
                     puts("Ввод прерван");
                     break;
@@ -152,8 +146,9 @@ int main(void)
         case 4:
             puts("Введите режим вывода (0 — краткий, 1 — подробный):");
             {
-                int m = read_int(&ok);
-                if (!ok)
+                int m = 0;
+                st = read_int(&m);
+                if (st == READ_EOF)
                 {
                     puts("Ввод прерван");
                     break;
@@ -181,21 +176,10 @@ int main(void)
             if (src == SRC_STDIN && n <= 0)
             {
                 puts("Для stdin необходимо задать n > 0. Введите n:");
-                do
+                if (!prompt_n_for_stdin(&n))
                 {
-                    n = read_int(&ok);
-                    if (!ok)
-                    {
-                        puts("Ввод прерван");
-                        n = 0;
-                        break;
-                    }
-                    if (n <= 0)
-                    {
-                        puts("Ошибка: для stdin n должно быть положительным (n > 0).");
-                    }
-                } while (n <= 0);
-                if (n <= 0) break;
+                    break;
+                }
             }
 
             process_stream(file, lcl, ucl, n, mode);

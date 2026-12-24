@@ -2,26 +2,30 @@
 #include <stdio.h>
 #include "process.h"
 
-/* Чтение целого числа из стандартного ввода. Возвращает прочитанное значение; признак успеха/ошибки — в *ok. */
-int read_int(int* ok)
+/* Чтение целого числа из стандартного ввода.
+   Возвращает ReadStatus; при READ_OK значение записывается в *value. */
+ReadStatus read_int(int* value)
 {
     int x;
     int result;
-
-    if (ok) *ok = 0;
 
     while ((result = scanf("%d", &x)) != 1)
     {
         if (result == EOF)
         {
-            if (ok) *ok = 0;
-            return 0;
+            return READ_EOF;
         }
-        while (getchar() != '\n');
+        /* Очистка строки до '\n' с проверкой на EOF — иначе зависание при EOF */
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF) {}
+        if (ch == EOF)
+        {
+            return READ_EOF;
+        }
     }
 
-    if (ok) *ok = 1;
-    return x; 
+    if (value) *value = x;
+    return READ_OK;
 }
 
 /* Чтение одного целого значения из потока. x — выходной параметр; возвращает статус чтения. */
@@ -57,45 +61,34 @@ int calc_q(int x)
 {
     if (x < -10) return 0;
     else if (x < 5) return 4 * x + 5;
-    else if (x >= 5 && x < 10) return 2 * x + 15;
+    else if (x < 10) return 2 * x + 15;
     return x + 25;
 }
 
 /* Проверка попадания значения q в диапазон [lcl; ucl]. */
 State check_state(int q, int lcl, int ucl)
 {
-    if (q >= lcl && q <= ucl) return STATE_OK;
-    return STATE_NOT_OK;
+    if (q < lcl) return STATE_LOW;
+    if (q > ucl) return STATE_HIGH;
+    return STATE_OK;
 }
 
-/* Вывод состояния с текстовой расшифровкой. */
-void print_state(int q, int lcl, int ucl, State state)
+/* Вывод результата одного измерения: x, Q и расшифровка состояния. */
+void print_state(int x, int q, int lcl, int ucl, State state)
 {
+    printf("x=%d  Q=%d  STATE=%d  ", x, q, (int)state);
+
     if (state == STATE_OK)
     {
-        printf("Q=%d — в диапазоне [%d; %d]\n", q, lcl, ucl);
+        printf("в диапазоне [%d; %d]\n", lcl, ucl);
+    }
+    else if (state == STATE_LOW)
+    {
+        printf("ниже нижней границы [%d; %d]\n", lcl, ucl);
     }
     else
     {
-        printf("Q=%d — вне диапазона [%d; %d]\n", q, lcl, ucl);
-    }
-}
-
-/* Вывод итогового сообщения об обработке. */
-void print_summary(int processed, int requested)
-{
-    if (processed == 0)
-    {
-        puts("Не удалось прочитать ни одного значения x — работа завершена");
-    }
-    else if (requested != 0 && processed < requested)
-    {
-        printf("Обработано %d из %d измерений (в потоке недостаточно данных)\n",
-            processed, requested);
-    }
-    else
-    {
-        puts("Обработка завершена");
+        printf("выше верхней границы [%d; %d]\n", lcl, ucl);
     }
 }
 
@@ -128,8 +121,7 @@ void process_stream(FILE* f, int lcl, int ucl, int n, OutputMode mode)
             }
             else
             {
-                printf("x=%d  Q=%d  STATE=%d  ", x, q, (int)state);
-                print_state(q, lcl, ucl, state);
+                print_state(x, q, lcl, ucl, state);
             }
         }
         else if (status == READ_EOF)
@@ -148,5 +140,40 @@ void process_stream(FILE* f, int lcl, int ucl, int n, OutputMode mode)
         }
     }
 
-    print_summary(processed, n);
+    /* Итоговое сообщение встроено в process_stream — отдельная функция-однодневка удалена */
+    if (processed == 0)
+    {
+        puts("Не удалось прочитать ни одного значения x — работа завершена");
+    }
+    else if (n != 0 && processed < n)
+    {
+        printf("Обработано %d из %d измерений (в потоке недостаточно данных)\n",
+            processed, n);
+    }
+    else
+    {
+        puts("Обработка завершена");
+    }
+}
+
+/* Запрос n для stdin (n > 0). Возвращает 1 при успехе, 0 при прерывании ввода. */
+int prompt_n_for_stdin(int* n)
+{
+    ReadStatus st;
+    do
+    {
+        puts("Введите количество измерений n (n > 0):");
+        st = read_int(n);
+        if (st == READ_EOF)
+        {
+            puts("Ввод прерван");
+            *n = 0;
+            return 0;
+        }
+        if (*n <= 0)
+        {
+            puts("Ошибка: для stdin n должно быть положительным (n > 0).");
+        }
+    } while (*n <= 0);
+    return 1;
 }
