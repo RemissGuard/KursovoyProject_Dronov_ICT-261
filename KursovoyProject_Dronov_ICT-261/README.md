@@ -256,7 +256,7 @@ $$
                                       └─────────────┘ └──────────────┘
 ~~~
 ## Скриншот работы приложения
-<img width="1159" height="963" alt="Скриншот работы приложения" src="https://github.com/user-attachments/assets/b9adc9f6-4636-4cda-b46d-707a970b10f4" />
+<img width="965" height="889" alt="Скриншот работы программы (1)" src="https://github.com/user-attachments/assets/a767b982-65a0-4ba3-b85e-c06cbca06304" />
 
 ## Особенности сборки под Windows
 - Директива #define _CRT_SECURE_NO_WARNINGS в .c - файлах отключает предупреждения MSVC
