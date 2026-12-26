@@ -96,26 +96,24 @@ int main(void)
                 puts("Неверный выбор источника");
             }
             break;
-
         case 2:
+        {
+            int new_lcl, new_ucl;
             puts("Введите нижнюю границу lcl:");
-            st = read_int(&lcl);
-            if (st == READ_EOF) { puts("Ввод прерван"); break; }
-
+            if (read_int(&new_lcl) == READ_EOF) { puts("Ввод прерван"); break; }
             puts("Введите верхнюю границу ucl:");
-            st = read_int(&ucl);
-            if (st == READ_EOF) { puts("Ввод прерван"); break; }
+            if (read_int(&new_ucl) == READ_EOF) { puts("Ввод прерван"); break; }
 
-            if (lcl > ucl)
-            {
-                puts("Ошибка: lcl > ucl");
-            }
+            if (new_lcl > new_ucl)
+                puts("Ошибка: lcl > ucl, границы не изменены");
             else
             {
+                lcl = new_lcl;
+                ucl = new_ucl;
                 puts("Границы сохранены.");
             }
-            break;
-
+        }
+        break;
         case 3:
             if (src == SRC_STDIN)
             {
