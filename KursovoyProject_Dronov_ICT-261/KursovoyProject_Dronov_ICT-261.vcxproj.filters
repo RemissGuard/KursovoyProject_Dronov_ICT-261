@@ -21,12 +21,18 @@
     <ClCompile Include="process.c">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Users\drono\Downloads\stats.c">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="README.md" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="process.h">
+      <Filter>Файлы заголовков</Filter>
+    </ClInclude>
+    <ClInclude Include="stats.h">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
   </ItemGroup>

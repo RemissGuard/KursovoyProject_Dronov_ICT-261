@@ -15,6 +15,12 @@ int main(void)
     FILE* file = stdin;
     char filename[256] = "";
 
+    /* Массив накопления Q и рабочий буфер для медианы принадлежат main:
+       время жизни охватывает и мониторинг, и статистику; глобальных данных нет. */
+    int q_data[MAX_SAMPLES];
+    int work[MAX_SAMPLES];
+    int count = 0;
+
     int running = 1;
 
     while (running)
@@ -182,7 +188,8 @@ int main(void)
                 }
             }
 
-            process_stream(file, lcl, ucl, n, mode);
+            process_stream(file, lcl, ucl, n, mode, q_data, MAX_SAMPLES, &count);
+            print_statistics(q_data, count, work);
             break;
 
         case 0:

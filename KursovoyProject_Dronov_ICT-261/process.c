@@ -1,7 +1,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
+#include "stats.h"
 #include "process.h"
-
 /* Чтение целого числа из стандартного ввода.
    Возвращает ReadStatus; при READ_OK значение записывается в *value. */
 ReadStatus read_int(int* value)
@@ -93,12 +93,21 @@ void print_state(int x, int q, int lcl, int ucl, State state)
 }
 
 /* Потоковая обработка входных данных: x -> Q(x) -> проверка диапазона -> вывод -> следующая запись. */
-void process_stream(FILE* f, int lcl, int ucl, int n, OutputMode mode)
+void process_stream(FILE* f, int lcl, int ucl, int n, OutputMode mode,
+    int* data, int capacity, int* count)
 {
     int x, q;
     int processed = 0;
     ReadStatus status;
     State state;
+    int overflow = 0;
+
+    if (count != NULL) *count = 0;
+    if (f == NULL || data == NULL || capacity <= 0 || count == NULL)
+    {
+        puts("Ошибка: некорректные параметры обработки");
+        return;
+    }
 
     if (f != stdin)
     {
@@ -107,12 +116,21 @@ void process_stream(FILE* f, int lcl, int ucl, int n, OutputMode mode)
 
     while (n == 0 || processed < n)
     {
+        /* проверка свободной ёмкости до чтения: запись за границы массива невозможна */
+        if (processed >= capacity)
+        {
+            printf("Массив накопления заполнен (%d элементов) — чтение остановлено\n", capacity);
+            overflow = 1;
+            break;
+        }
+
         status = read_value(f, &x);
 
         if (status == READ_OK)
         {
             q = calc_q(x);
             state = check_state(q, lcl, ucl);
+            data[processed] = q;
             processed++;
 
             if (mode == MODE_SHORT)
@@ -140,12 +158,14 @@ void process_stream(FILE* f, int lcl, int ucl, int n, OutputMode mode)
         }
     }
 
+    *count = processed;
+
     /* Итоговое сообщение встроено в process_stream — отдельная функция-однодневка удалена */
     if (processed == 0)
     {
         puts("Не удалось прочитать ни одного значения x — работа завершена");
     }
-    else if (n != 0 && processed < n)
+    else if (n != 0 && processed < n && !overflow)
     {
         printf("Обработано %d из %d измерений (в потоке недостаточно данных)\n",
             processed, n);
@@ -176,4 +196,27 @@ int prompt_n_for_stdin(int* n)
         }
     } while (*n <= 0);
     return 1;
+}
+
+/* Вывод статистики по накопленному массиву Q (вычисления — в stats.c, здесь только печать). */
+void print_statistics(const int* data, int count, int* work)
+{
+    double mean, median;
+    int max_value, max_index;
+
+    puts("\n--- Статистика по Q ---");
+    printf("Количество значений n = %d\n", count);
+
+    if (!stats_mean(data, count, &mean) ||
+        !stats_median(data, count, work, &median) ||
+        !stats_first_max(data, count, &max_value, &max_index))
+    {
+        puts("Нет данных для статистики (n = 0)");
+        return;
+    }
+
+    printf("Среднее: %.2f\n", mean);
+    printf("Медиана: %.2f\n", median);
+    printf("Первый максимум: %d (индекс %d)\n", max_value, max_index);
+    printf("Количество локальных минимумов: %d\n", stats_local_minima_count(data, count));
 }

@@ -2,6 +2,9 @@
 #define PROCESS_H
 #include <stdio.h>
 
+/* Ёмкость массива накопления Q */
+#define MAX_SAMPLES 1024
+
 /* Состояние соответствия значения заданному диапазону.
    STATE_LOW  — Q ниже нижней границы lcl
    STATE_HIGH — Q выше верхней границы ucl */
@@ -55,11 +58,18 @@ int calc_q(int x);
    state передаётся уже вычисленным (check_state) — функция не дублирует проверку. */
 void print_state(int x, int q, int lcl, int ucl, State state);
 
-/* Потоковая обработка входных данных: x -> Q(x) -> проверка диапазона -> вывод -> следующая запись.
-   n == 0 означает чтение до конца потока (для файла). */
-void process_stream(FILE* f, int lcl, int ucl, int n, OutputMode mode);
+/* Потоковая обработка входных данных: x -> Q(x) -> проверка диапазона -> вывод -> запись Q в массив.
+   n == 0 означает чтение до конца потока (для файла).
+   data     — массив накопления Q (память принадлежит вызывающей функции);
+   capacity — ёмкость массива; при заполнении чтение останавливается с сообщением;
+   count    — выходной параметр: фактическое число записанных элементов (0 <= *count <= capacity).
+   Массив заполняется подряд с индекса 0, элементы с индексом >= *count не определены. */
+void process_stream(FILE* f, int lcl, int ucl, int n, OutputMode mode,
+    int* data, int capacity, int* count);
 
 /* Запрос n для stdin (n > 0). Возвращает 1 при успехе, 0 при прерывании ввода. */
 int prompt_n_for_stdin(int* n);
 
+/* Вывод статистики по накопленному массиву Q (вычисления — в stats.c, здесь только печать). */
+void print_statistics(const int* data, int count, int* work);
 #endif
